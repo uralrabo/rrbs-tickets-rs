@@ -1,6 +1,6 @@
 use eframe::egui::Ui;
 
-use crate::{Overlay, UITheme, ui_controller, UIController, UICache};
+use crate::{Overlay, UITheme, UIController, UICache};
 
 use super::{OverlayAction, helper::OverlayHelper, DialogOptions};
 
@@ -14,7 +14,7 @@ pub struct PreferenceData {
 }
 
 impl Overlay {
-    pub(crate) fn update_preferences(ui: &mut Ui, mut ui_theme: &mut UITheme, ui_controller: &mut UIController, preference_data: &mut PreferenceData) -> OverlayAction {
+    pub(crate) fn update_preferences(ui: &mut Ui, ui_theme: &mut UITheme, ui_controller: &mut UIController, preference_data: &mut PreferenceData) -> OverlayAction {
         OverlayHelper::helper_update_header(ui, ui_theme, "Preferences");
 
         OverlayHelper::helper_update_section_collapsing(ui, ui_theme, "General Info", false, |ui| {

@@ -1,7 +1,6 @@
 use std::sync::{Arc, Mutex};
 use eframe::egui::Color32;
 use eframe::Theme;
-use egui::{hex_color, epaint};
 use tickets_rs_core::AppConfig;
 
 #[derive(Clone)]

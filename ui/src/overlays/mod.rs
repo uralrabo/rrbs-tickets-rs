@@ -17,16 +17,14 @@ use std::collections::{
     hash_map::RandomState
 };
 use eframe::egui::{
-    Ui, 
-    Color32, TextureHandle, ColorImage, Image, Vec2, RichText, Button, 
+    Ui, TextureHandle, ColorImage, 
 };
 
-use chrono::{Date, Utc, TimeZone, Duration, DateTime, Datelike, Timelike, offset};
 use tickets_rs_core::{State, Filter};
 use tickets_rs_core::{Ticket, Bucket, Tag};
 
 use helper::OverlayHelper as OverlayHelper;
-use crate::{UITheme, UserInterface, UIController, ui_controller, UICache};
+use crate::{UITheme, UIController, UICache};
 
 pub use self::overlay_tag::NewTagData;
 pub use self::overlay_ticket::EditTicketData;

@@ -1,8 +1,7 @@
 use eframe::egui::Ui;
 use tickets_rs_core::Config;
-use std::fmt;
 
-use crate::{Overlay, UITheme, ui_controller, UIController, UICache};
+use crate::{Overlay, UITheme, UIController, UICache};
 
 use super::{OverlayHelper, OverlayAction, DialogOptions};
 
@@ -52,7 +51,7 @@ impl Overlay {
     fn update_wizard_0(
         ui: &mut Ui,
         ui_theme: &UITheme,
-        ui_controller: &mut UIController,
+        _ui_controller: &mut UIController,
         wizard_data: &mut WizardData,
     ) {
         let label_text = 
@@ -73,7 +72,7 @@ impl Overlay {
         ui: &mut Ui,
         mut ui_theme: &mut UITheme,
         ui_controller: &mut UIController,
-        wizard_data: &mut WizardData,
+        _wizard_data: &mut WizardData,
     ) {
         let label_text = 
         ["Thanks for the Name! It will be saved locally, so you don't need to worry it being uploaded somewhere",

@@ -49,7 +49,7 @@ impl UserInterface {
             if selectable {
                 ui.add_sized([4.0, 16.0], Label::new(""));
                 let button = SelectableLabel::new(is_selected, RichText::new(&folder.label).color(ui_theme.foreground_marker2));
-                let mut response = ui.add(button);
+                let response = ui.add(button);
 
                 if response.clicked() {
                     action = SidePanelAction::FolderClicked;

@@ -241,7 +241,7 @@ impl eframe::App for UserInterface {
                     fill: self.ui_theme.background_secondary,
                     stroke: Stroke::none(),
                 })
-                .show_inside(ui, |ui| {});
+                .show_inside(ui, |_ui| {});
 
             if self.ui_controller.show_sidebar {
                 SidePanel::left("buckets_panel")
@@ -272,7 +272,7 @@ impl eframe::App for UserInterface {
                     fill: self.ui_theme.background_secondary,
                     stroke: Stroke::none(),
                 })
-                .show_inside(ui, |ui| {});
+                .show_inside(ui, |_ui| {});
             }
 
             CentralPanel::default()
