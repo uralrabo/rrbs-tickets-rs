@@ -18,7 +18,7 @@ use crate::{
 impl UserInterface {
 
     pub fn update_menu_bar(&mut self, ctx: &egui::Context, ui: &mut Ui) {
-        let frame = Frame {
+        let _frame = Frame {
             inner_margin: Margin::same(8.0),
             outer_margin: Margin::same(0.0),
             rounding: Rounding::same(0.0),

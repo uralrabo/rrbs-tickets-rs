@@ -96,7 +96,7 @@ impl OverlayAction {
 
     pub(crate) fn action_bucket(
         ui_controller: &mut UIController,
-        cache: &mut UICache,
+        _cache: &mut UICache,
         mut bucket: Bucket
     ) {
         let mut bucket_write_successful = false;

@@ -99,7 +99,7 @@ impl Overlay {
 impl OverlayAction {
     pub(crate) fn action_filter(
         ui_controller: &mut UIController,
-        cache: &mut UICache,
+        _cache: &mut UICache,
         filter: Filter
     ) {
         let mut action_successful: bool = false;
@@ -142,7 +142,7 @@ impl OverlayAction {
 
     pub(crate) fn action_filter_delete(
         ui_controller: &mut UIController,
-        cache: &mut UICache,
+        _cache: &mut UICache,
         filter: Filter
     ) {
         let mut action_successful: bool = false;

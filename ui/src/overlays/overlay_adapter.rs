@@ -1,6 +1,6 @@
 use eframe::egui::Ui;
 
-use crate::{UIController, UITheme, UICache};
+use crate::{UIController, UITheme};
 
 use super::{OverlayAction, Overlay, helper::OverlayHelper, DialogOptions};
 

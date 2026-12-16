@@ -1,10 +1,10 @@
-use std::{sync::{Arc, Mutex}, collections::{HashMap, BTreeMap}, rc::Rc, cell::RefCell, fs::File, path::Path, time::SystemTime};
+use std::{sync::{Arc, Mutex}, collections::{HashMap, BTreeMap}, rc::Rc, cell::RefCell, fs::File, path::Path};
 
-use chrono::{DateTime, NaiveDateTime, Utc, TimeZone};
+use chrono::{Utc, TimeZone};
 use eframe::IconData;
 use std::fmt::Write;
-use eframe::egui::{Ui, SelectableLabel, ColorImage, TextureHandle, Color32};
-use tickets_rs_core::{AppConfig, TicketProvider, BucketPanelLocation, BucketPanelLocationType, Ticket, Tag, Bucket, AdapterError, TicketAdapter, State, FilterType, Filter, FilterIdentifier, StateIdentifier, BucketIdentifier};
+use eframe::egui::{Ui, ColorImage, TextureHandle, Color32};
+use tickets_rs_core::{AppConfig, TicketProvider, BucketPanelLocation, BucketPanelLocationType, Ticket, Tag, Bucket, TicketAdapter, State, FilterType, Filter, FilterIdentifier, StateIdentifier, BucketIdentifier};
 
 use crate::{UserInterface, UITheme, Overlay, overlays::{NewTicketData, OverlayAction, NewTagData, WizardData, UpdateTicketData, NewStateData, NewBucketData, UpdateTicketDataBucket, UpdateTicketDataAssign, EditTicketData, PreferenceData, DeleteAdapterData, NewFilterData, DeleteFilterData, EditFilterData, DeleteBucketData, UpdateTicketDataAdapter}, UICache, user_interface::SidePanelAction, TagsCache, TagCacheKey};
 
@@ -199,7 +199,7 @@ impl UIController {
         }
     }
 
-    pub fn on_close_ui(&self, theme: &UITheme, frame: &mut eframe::Frame) {
+    pub fn on_close_ui(&self, _theme: &UITheme, frame: &mut eframe::Frame) {
         frame.close();
         //theme.write(self.configuration.clone());
     }
@@ -431,7 +431,7 @@ impl UIController {
 
                     for filter in adapter.filter_list_all() {
 
-                        let mut filter_instance = BucketPanelEntry {
+                        let filter_instance = BucketPanelEntry {
                             label: filter.identifier.name.clone(),
                             adapter: filter.identifier.adapter,
                             filter: filter.identifier.name,
@@ -564,9 +564,9 @@ impl UIController {
             },
             TicketAction::UpdateAssign(id) => {
                 let mut ticket_ref: Option<Ticket> = None;
-                self.using_ticket_provider(|controller, provider| {
+                self.using_ticket_provider(|_controller, provider| {
                      ticket_ref = match provider.ticket_list_unique(id.id, &id.adapter) {
-                        Some(mut ticket_ref) => {
+                        Some(ticket_ref) => {
                             Some(ticket_ref)
                         },
                         None => None,
@@ -591,7 +591,7 @@ impl UIController {
             TicketAction::AddTagImmediate(id, tag) => {
 
                 let mut ticket_ref: Option<Ticket> = None;
-                self.using_ticket_provider(|controller, provider| {
+                self.using_ticket_provider(|_controller, provider| {
                      ticket_ref = match provider.ticket_list_unique(id.id, &id.adapter) {
                         Some(mut ticket_ref) => {
                             ticket_ref.tags.push(tag);
@@ -609,7 +609,7 @@ impl UIController {
             TicketAction::RemoveTagImmediate(id, tag) => {
 
                 let mut ticket_ref: Option<Ticket> = None;
-                self.using_ticket_provider(|controller, provider| {
+                self.using_ticket_provider(|_controller, provider| {
                      ticket_ref = match provider.ticket_list_unique(id.id, &id.adapter) {
                         Some(mut ticket_ref) => {
                             ticket_ref.tags.retain(|curr_tag| tag.ne(curr_tag));
@@ -635,7 +635,7 @@ impl UIController {
             },
             TicketAction::Clone(id) => {
                 let mut ticket_ref: Option<Ticket> = None;
-                self.using_ticket_provider(|controller, provider| {
+                self.using_ticket_provider(|_controller, provider| {
                      ticket_ref = match provider.ticket_list_unique(id.id, &id.adapter) {
                         Some(mut ticket_ref) => {
                             ticket_ref.id = 0;
@@ -654,7 +654,7 @@ impl UIController {
             TicketAction::UpdateBucket(id) => {
                 self.using_ticket_provider_mut(|controller, provider| {
 
-                    let buckets: Vec<Bucket> = vec![];
+                    let _buckets: Vec<Bucket> = vec![];
                     if let Some(ticket_ref) = provider.ticket_list_unique(id.id, &id.adapter) {
                         controller.open_overlay(Overlay::UpdateTicketBucket(UpdateTicketDataBucket {
                             buckets: provider.bucket_list_all(),
@@ -678,7 +678,7 @@ impl UIController {
             TicketAction::UpdateStateImmediate(id, state) => {
 
                 let mut ticket_ref: Option<Ticket> = None;
-                self.using_ticket_provider(|controller, provider| {
+                self.using_ticket_provider(|_controller, provider| {
                      ticket_ref = match provider.ticket_list_unique(id.id, &id.adapter) {
                         Some(mut ticket_ref) => {
                             ticket_ref.state_name = state;
@@ -840,7 +840,7 @@ impl UIController {
 
         let mut adapters: Vec<(String, String)> = vec![];
         match self.ticket_provider.lock() {
-            Ok(mut lock) => {
+            Ok(lock) => {
                 adapters = lock.list_adapter_name_pairs();
             },
             Err(err) => println!("Wasn't able to lock ticket provider due to {}", err)
@@ -872,7 +872,7 @@ impl UIController {
 
         let mut adapters: Vec<(String, String)> = vec![];
         match self.ticket_provider.lock() {
-            Ok(mut lock) => {
+            Ok(lock) => {
                 adapters = lock.list_adapter_name_pairs();
             },
             Err(err) => println!("Wasn't able to lock ticket provider due to {}", err)
@@ -931,7 +931,7 @@ impl UIController {
 
                 SidePanelAction::FolderOpenClose => self.open_close_folder_in_panel(&folder.adapter),
                 SidePanelAction::FolderNewTag => {
-                    let mut tag = Tag{
+                    let tag = Tag{
                         adapter: folder.adapter.clone(),
                         ..Default::default()
                     }.with_random_colors();
@@ -939,7 +939,7 @@ impl UIController {
                     overlay = self.create_new_tag_overlay(Some(tag))
                 },
                 SidePanelAction::FolderNewBucket => {
-                    let mut bucket = Bucket{
+                    let bucket = Bucket{
                         identifier: BucketIdentifier{
                             adapter: folder.adapter.clone(),
                             ..Default::default()
@@ -970,7 +970,7 @@ impl UIController {
                     });
                 },
                 SidePanelAction::FolderNewState => {
-                    let mut state = State{
+                    let state = State{
                         identifier: StateIdentifier {
                             adapter: folder.adapter.clone(),
                             ..Default::default()
@@ -980,7 +980,7 @@ impl UIController {
                     overlay = self.create_new_state_overlay(Some(state))
                 },
                 SidePanelAction::FolderNewTicket => {
-                    let mut ticket = Ticket{
+                    let ticket = Ticket{
                         adapter: folder.adapter.clone(),
                         ..Default::default()
                     };

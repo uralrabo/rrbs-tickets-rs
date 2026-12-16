@@ -1,7 +1,6 @@
-use std::collections::{hash_map::RandomState, HashMap};
 
 use chrono::{Utc, DateTime};
-use eframe::egui::{Ui, Color32};
+use eframe::egui::Ui;
 use tickets_rs_core::{Bucket, Ticket};
 
 use crate::{Overlay, UITheme, UIController, UICache};

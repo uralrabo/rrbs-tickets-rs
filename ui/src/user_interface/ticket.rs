@@ -1,4 +1,4 @@
-use chrono::{Utc, DateTime, TimeZone};
+use chrono::{Utc, TimeZone};
 use eframe::egui::{
     Frame, 
     Response, Ui, 
@@ -12,10 +12,7 @@ use eframe::egui::{
 };
 
 use egui::{Layout, Label};
-use egui_commonmark::{
-    CommonMarkCache, 
-    CommonMarkViewer
-};
+use egui_commonmark::CommonMarkViewer;
 
 use tickets_rs_core::{Ticket, Tag, StateIdentifier};
 
@@ -33,7 +30,7 @@ impl UserInterface {
     pub fn update_ticket_context_menu(
         response: Response,
         action: &mut TicketAction,
-        ui: &mut Ui, 
+        _ui: &mut Ui, 
         ticket: &Ticket, 
         theme: &UITheme, 
         cache: &UICache
@@ -190,7 +187,7 @@ impl UserInterface {
                 ui.horizontal_wrapped(|ui| {
 
                     match icon {
-                        Some(mut found_icon) => {
+                        Some(found_icon) => {
 
                             let mut image = Image::new(&found_icon).fit_to_exact_size(Vec2 { x: font_size, y: font_size });
                             image = image.tint(title_color);
@@ -319,7 +316,7 @@ impl UserInterface {
                 ui.horizontal_wrapped(|ui| {
 
                     match icon {
-                        Some(mut found_icon) => {
+                        Some(found_icon) => {
 
                             let mut image = Image::new(&found_icon).fit_to_exact_size(Vec2 { x: font_size, y: font_size });
                             image = image.tint(title_color);
@@ -465,7 +462,7 @@ impl UserInterface {
                 ui.horizontal_wrapped(|ui| {
 
                     match icon {
-                        Some(mut found_icon) => {
+                        Some(found_icon) => {
 
                             let mut image = Image::new(&found_icon).fit_to_exact_size(Vec2 { x: double_font, y: double_font });
                             image = image.tint(title_color);

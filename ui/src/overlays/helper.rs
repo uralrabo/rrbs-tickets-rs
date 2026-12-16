@@ -1,7 +1,7 @@
 use std::{collections::{hash_map::RandomState, HashMap}, ops::Deref, sync::{Arc, Mutex}};
 
 use arboard::Clipboard;
-use chrono::{DateTime, Utc, Datelike, Duration, Timelike};
+use chrono::{DateTime, Utc, Duration};
 use eframe::Theme;
 use eframe::egui::{
     Ui, Color32, Layout, 
@@ -11,8 +11,7 @@ use eframe::egui::{
     ScrollArea, TextEdit, RichText, 
     DragValue, TextStyle, menu, 
     TextureHandle, ColorImage, 
-    Image,  
-    Slider, Visuals, TextBuffer, Checkbox, color_picker::{color_edit_button_rgb, color_edit_button_rgba, Alpha}, Rgba};
+    Image, Visuals, TextBuffer, Checkbox, color_picker::{color_edit_button_rgba, Alpha}, Rgba};
 use egui_extras::DatePickerButton;
 use tickets_rs_core::{Bucket, Tag, TicketProvider, Config, ToConfig, StateIdentifier};
 use crate::{UITheme, overlays::DialogOptions, UserInterface, UIHelper, UIController, TagCacheKey};
@@ -79,7 +78,7 @@ impl OverlayHelper {
     /**
      * Returns true, if the random  color button has been pressed
      */
-    pub fn helper_update_color(ui: &mut Ui, ui_theme: &UITheme, label_text: &str, mut color: &mut Color32) {
+    pub fn helper_update_color(ui: &mut Ui, ui_theme: &UITheme, label_text: &str, color: &mut Color32) {
         let font_size = ui_theme.font_size as f32;
 
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
@@ -346,7 +345,7 @@ impl OverlayHelper {
                                         current_col = 0;
                                     }
     
-                                    let mut assigned_to_button = Button::new(
+                                    let assigned_to_button = Button::new(
                                         RichText::new("🗙 ".to_owned() + assignee_cleared)
                                         .color(ui_theme.foreground_marker2)
                                         .size(font_size));
@@ -698,9 +697,9 @@ impl OverlayHelper {
         icons: &mut HashMap<String, Option<ColorImage>, RandomState>,
         icon_name: &String,
         icon_size: f32) {
-            let mut icon = UserInterface::load_texture(icon_textures, icons, ui, icon_name);
-            if let Some(mut icon) = icon {
-                let mut image = Image::new(&icon).max_size(Vec2::splat(icon_size));
+            let icon = UserInterface::load_texture(icon_textures, icons, ui, icon_name);
+            if let Some(icon) = icon {
+                let image = Image::new(&icon).max_size(Vec2::splat(icon_size));
                 ui.add(image);
             } else {
                 ui.with_layout(Layout::top_down(Align::Min), |ui| {
@@ -1079,7 +1078,7 @@ impl OverlayHelper {
                                         current_col = 0;
                                     }
     
-                                    let mut tag_button = Button::new(
+                                    let tag_button = Button::new(
                                         RichText::new("🗙 ".to_owned() + tag.as_str())
                                         .color(ui_theme.foreground_marker2)
                                         .size(font_size));
