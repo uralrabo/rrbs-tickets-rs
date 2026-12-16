@@ -16,6 +16,7 @@ use eframe::egui::{
     Rounding,
     Sense,
     Stroke,
+    TextEdit,
     Ui,
     style::Margin,
     vec2
@@ -89,6 +90,45 @@ fn neighbour_state(columns: &[String], from: usize, step: isize, ticket: &Ticket
         i += step;
     }
     None
+}
+
+/// A ticket matches when every word of the query appears somewhere in its id, title,
+/// description, tags, assignee or state. Case does not matter.
+fn matches_search(ticket: &Ticket, query: &str) -> bool {
+    let terms: Vec<String> = query.split_whitespace().map(|t| t.to_lowercase()).collect();
+    if terms.is_empty() {
+        return true;
+    }
+
+    let haystack = format!(
+        "{} {} {} {} {} {}",
+        ticket.id,
+        ticket.title,
+        ticket.description,
+        ticket.tags.join(" "),
+        ticket.assigned_to,
+        ticket.state_name
+    ).to_lowercase();
+
+    terms.iter().all(|term| haystack.contains(term))
+}
+
+/// The search field. Kanban and calendar share the text, so it stays when you switch views.
+fn search_box(ui: &mut Ui) -> String {
+    let key = Id::new("board_search_text");
+    let mut text: String = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
+
+    ui.add(
+        TextEdit::singleline(&mut text)
+            .hint_text("Search tickets...")
+            .desired_width(240.0)
+    );
+    if !text.is_empty() && ui.small_button("x").on_hover_text("Clear the search").clicked() {
+        text.clear();
+    }
+
+    ui.ctx().data_mut(|d| d.insert_temp(key, text.clone()));
+    text
 }
 
 /// One clickable line for a ticket. Left click edits it, right click opens the normal ticket menu.
@@ -208,6 +248,7 @@ impl UserInterface {
 
         let mut show_all = false;
         let mut hide_empty = false;
+        let mut query = String::new();
 
         // Checklist: tick a column to show it, untick it to hide it.
         ui.horizontal(|ui| {
@@ -234,12 +275,21 @@ impl UserInterface {
                     }
                 }
             });
+
+            query = search_box(ui);
+            if !query.trim().is_empty() {
+                let found = tickets.iter().filter(|t| matches_search(t, &query)).count();
+                ui.label(
+                    RichText::new(format!("{} of {} tickets", found, tickets.len()))
+                        .color(theme.foreground_secondary)
+                );
+            }
         });
         ui.add_space(6.0);
 
         ui.horizontal_top(|ui| {
             for (ci, name) in columns.iter().enumerate() {
-                let mut in_column: Vec<&Ticket> = tickets.iter().filter(|t| &t.state_name == name).collect();
+                let mut in_column: Vec<&Ticket> = tickets.iter().filter(|t| &t.state_name == name && matches_search(t, &query)).collect();
                 in_column.sort_by_key(|t| priority_rank(t).unwrap_or(usize::MAX));
 
                 let col_response = ui.vertical(|ui| {
@@ -449,6 +499,7 @@ impl UserInterface {
 
         let today = Local::now().naive_local().date();
         let first = NaiveDate::from_ymd_opt(board.cal_year, board.cal_month, 1).unwrap_or(today);
+        let mut query = String::new();
 
         ui.horizontal(|ui| {
             if ui.button("<").on_hover_text("Previous month").clicked() {
@@ -475,7 +526,25 @@ impl UserInterface {
                 board.cal_year = today.year();
                 board.cal_month = today.month();
             }
+
+            query = search_box(ui);
         });
+
+        // Only the tickets that match the search are shown.
+        let filtered: Vec<Ticket>;
+        let all_count = tickets.len();
+        let tickets: &[Ticket] = if query.trim().is_empty() {
+            tickets
+        } else {
+            filtered = tickets.iter().filter(|t| matches_search(t, &query)).cloned().collect();
+            &filtered
+        };
+        if !query.trim().is_empty() {
+            ui.label(
+                RichText::new(format!("Search: {} of {} tickets", tickets.len(), all_count))
+                    .color(theme.foreground_secondary)
+            );
+        }
 
         ui.add_space(6.0);
 
